@@ -48,7 +48,7 @@ function stubPc(on: On) {
   on('fs.read', (_, e) => ({
     value: JSON.stringify(
       /owner.json$/.test(e.path)
-        ? { session_id: 's1', cwd: 'G:\\Work\\Game' }
+        ? { session_id: 's1', cwd: 'G:\\Work\\Game', title: 'Fix the jump' }
         : { held: false, session_id: 's1', project_path: 'C:\\Users\\me\\Desktop' },
     ),
   }))
@@ -116,7 +116,7 @@ test('a call far past the listen limit is called stuck', async ($, on) => {
   pc.call = { since: NOW - 6 * 60_000 }
   await $.session.start(START)
   const ui = await $.ui.mount(BAND)
-  expect(await words(ui, /stuck/)).toContain('6 min (Game)')
+  expect(await words(ui, /stuck/)).toContain('6 min (Fix the jump · Game)')
   await ui.unmount()
 })
 

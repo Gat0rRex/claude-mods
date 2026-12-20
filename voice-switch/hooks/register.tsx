@@ -63,16 +63,17 @@ async function answers($: EngineInterface, url: string): Promise<boolean> {
 }
 
 /**
- * The session's own folder. VoiceMode's lock names the folder its server was
- * started in, which the desktop app makes the same for every session.
+ * The session's own folder and name. VoiceMode's lock names the folder its server
+ * was started in, which the desktop app makes the same for every session.
  */
-async function ownerFolder($: EngineInterface, home: string, session?: string | null): Promise<string | undefined> {
+async function ownerOf($: EngineInterface, home: string, session?: string | null): Promise<{ cwd?: string; title?: string | null } | undefined> {
   try {
     const owner = JSON.parse(await $.fs.read(`${home}/.voicemode/aside/owner.json`)) as {
       session_id?: string
       cwd?: string
+      title?: string | null
     }
-    return session && owner.session_id === session ? owner.cwd : undefined
+    return session && owner.session_id === session ? owner : undefined
   } catch {
     return undefined // no session has spoken yet
   }
@@ -91,7 +92,9 @@ async function currentCall($: EngineInterface, home: string): Promise<VoiceReadi
     if (lock.held) {
       return null // the floor is kept between two calls; nobody is speaking
     }
-    const where = ((await ownerFolder($, home, lock.session_id)) ?? lock.project_path ?? '').split(/[\\/]/).filter(Boolean).pop() ?? 'unknown folder'
+    const owner = await ownerOf($, home, lock.session_id)
+    const folder = (owner?.cwd ?? lock.project_path ?? '').split(/[\\/]/).filter(Boolean).pop() ?? 'unknown folder'
+    const where = owner?.title ? `${owner.title} · ${folder}` : folder
     return { where, since: mtimeMs }
   } catch {
     return null // no file: no call
