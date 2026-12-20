@@ -1,6 +1,6 @@
 # claude-mods
 
-Six small mods for [Claude Code](https://docs.claude.com/en/docs/claude-code), written as plugins of function hooks. Each one turns a working habit into something you can see: a line in the band above the prompt, a toast, a short note to the model, or a pane. None of them blocks anything. They watch, and they fail open.
+Seven small mods for [Claude Code](https://docs.claude.com/en/docs/claude-code), written as plugins of function hooks. Each one turns a working habit into something you can see: a line in the band above the prompt, a toast, a short note to the model, or a pane. None of them blocks anything. They watch, and they fail open.
 
 | Mod | What you see | The habit it backs |
 |---|---|---|
@@ -10,6 +10,7 @@ Six small mods for [Claude Code](https://docs.claude.com/en/docs/claude-code), w
 | [review-gate](review-gate) | Files edited since a reviewer agent last finished; database files wait for a database reviewer. The list is saved per project, so it survives restarts. `/review-gate`, `/review-gate clear` | Review each part before the next starts |
 | [agent-spend](agent-spend) | `/agent-spend`: a pane with each subagent's model, tokens and estimated cost against the session total | Know which agents cost what |
 | [context-handoff](context-handoff) | Nothing on screen: a note to the model when the context passes 250k tokens (heads-up) and 300k (hand off), and on every prompt past 300k | Finish the task you're on, then hand off to a fresh session instead of starting another |
+| [voice-switch](voice-switch) | "Voice on · talk key on · nobody listening", with buttons for voice and the talk key. Needs a local VoiceMode setup on Windows and its scripts ([what it expects](voice-switch/README.md)) | See and stop a microphone that every session shares |
 
 The hooks API these use is early access (built against Claude Code 2.1.293), so expect to adjust them as it changes.
 
@@ -21,7 +22,7 @@ In a terminal session of Claude Code:
 /plugin install context-band --marketplace Gat0rRex/claude-mods
 ```
 
-Answer `y` to add the marketplace, then pick a scope. Repeat with `loose-ends`, `checkpoint-watch`, `review-gate`, `agent-spend` or `context-handoff` for the others. To try one without installing it:
+Answer `y` to add the marketplace, then pick a scope. Repeat with `loose-ends`, `checkpoint-watch`, `review-gate`, `agent-spend`, `context-handoff` or `voice-switch` for the others. To try one without installing it:
 
 ```
 claude --plugin-dir path/to/claude-mods/context-band
@@ -55,7 +56,7 @@ Every module has a header block on its role and event flow, and each listener an
 
 - **Band mods stack.** The band above the prompt is one slot. Each mod draws its lines above `await next(e)`, so it never hides another mod's.
 - **Observers fail open.** Hooks on `tool.call`, `agent.spawn` and `prompt.submit` have no `.catch` on purpose. A hook that throws is skipped, and the work goes ahead.
-- **Events, not polling.** Figures come from `session.measure`, `turn.complete` and tool results. State lives in `$.state` atoms, and a write redraws the readers. The one mid-turn read is context-handoff's: it asks `$.session.usage()` after each tool call, because `session.measure` comes only after a turn ends.
+- **Events, not polling.** Figures come from `session.measure`, `turn.complete` and tool results. State lives in `$.state` atoms, and a write redraws the readers. The one mid-turn read is context-handoff's: it asks `$.session.usage()` after each tool call, because `session.measure` comes only after a turn ends. voice-switch is the exception: voice changes outside the session, so it polls a few small files every second.
 
 ## Tests
 

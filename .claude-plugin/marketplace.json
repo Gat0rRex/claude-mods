@@ -3,7 +3,7 @@
   "owner": {
     "name": "Gat0rRex"
   },
-  "description": "Claude Code mods: context band, loose ends, checkpoint watch, review gate, agent spend, context handoff.",
+  "description": "Claude Code mods: context band, loose ends, checkpoint watch, review gate, agent spend, context handoff, voice switch.",
   "plugins": [
     {
       "name": "context-band",
@@ -28,6 +28,10 @@
     {
       "name": "context-handoff",
       "source": "./context-handoff"
+    },
+    {
+      "name": "voice-switch",
+      "source": "./voice-switch"
     }
   ]
 }
