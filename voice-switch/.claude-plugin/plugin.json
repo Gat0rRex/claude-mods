@@ -1,6 +1,6 @@
 {
   "name": "voice-switch",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": { "name": "Gat0rRex" },
   "description": "A row above the prompt that shows whether local voice mode is on and who is using it, with buttons to turn voice and the talk key on or off.",
   "types": "./types/index.d.ts"

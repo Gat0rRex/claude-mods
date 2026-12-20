@@ -94,7 +94,7 @@ async function currentCall($: EngineInterface, home: string): Promise<VoiceReadi
     }
     const owner = await ownerOf($, home, lock.session_id)
     const folder = (owner?.cwd ?? lock.project_path ?? '').split(/[\\/]/).filter(Boolean).pop() ?? 'unknown folder'
-    const where = owner?.title ? `${owner.title} · ${folder}` : folder
+    const where = owner?.title ? `by session “${owner.title}” in ${folder}` : `in ${folder}`
     return { where, since: mtimeMs }
   } catch {
     return null // no file: no call
@@ -259,7 +259,7 @@ export const register: Register = on => {
       return above(
         <Box gap="sm">
           <Text color="warning">
-            {call ? `Voice is in use (${call.where}). Turn it off for every session?` : 'Turn voice off for every session?'}
+            {call ? `Voice is in use ${call.where}. Turn it off for every session?` : 'Turn voice off for every session?'}
           </Text>
           <Button key="confirm-off" label="Turn off" onPress={() => act($, 'voice-off')} />
           <Button key="keep-on" label="Keep on" onPress={() => update($, confirmingAtom, () => false)} />
@@ -274,8 +274,8 @@ export const register: Register = on => {
       : !call
       ? 'nobody listening'
       : isStuck(reading)
-        ? `in use for ${minutes} min (${call.where}), may be stuck`
-        : `in use (${call.where})`
+        ? `in use for ${minutes} min ${call.where}, may be stuck`
+        : `in use ${call.where}`
     const voice = isWhole ? 'Voice on' : `Voice partly on: ${whisper ? 'Kokoro (speech)' : 'Whisper (hearing)'} is down`
     const line = `${voice} · talk key ${talkKey ? 'on' : 'off'} · ${use}`
     const isWarning = !isWhole || isStuck(reading)

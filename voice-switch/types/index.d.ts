@@ -6,7 +6,7 @@ export type VoiceReading = {
   talkKey: boolean
   /** The talk key is held down and recording. */
   hearing: boolean
-  /** The session speaking or listening right now, and since when (epoch ms). */
+  /** The session speaking or listening right now, as the row words it, and since when (epoch ms). */
   call: { where: string; since: number } | null
   /** When this was read, so "for 5 min" needs no clock call while drawing. */
   at: number

@@ -116,7 +116,7 @@ test('a call far past the listen limit is called stuck', async ($, on) => {
   pc.call = { since: NOW - 6 * 60_000 }
   await $.session.start(START)
   const ui = await $.ui.mount(BAND)
-  expect(await words(ui, /stuck/)).toContain('6 min (Fix the jump · Game)')
+  expect(await words(ui, /stuck/)).toContain('in use for 6 min by session “Fix the jump” in Game, may be stuck')
   await ui.unmount()
 })
 
