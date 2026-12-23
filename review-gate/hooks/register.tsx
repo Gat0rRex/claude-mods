@@ -496,8 +496,11 @@ export const register: Register = on => {
    * Triggered by: every prompt entering the session.
    * Reacts by:    for the user's own prompts (`composer`, or `bridge` through
    *               Remote Control) while files wait, adding one line of
-   *               context for the model (the user never sees it): which
-   *               files are unreviewed. It doesn't restate the review rules
+   *               context for the model (the user never sees it): how many
+   *               files are unreviewed. A count only: the paths were sent
+   *               again on every prompt and grew all session, while the
+   *               band already shows the user the same number. It doesn't
+   *               restate the review rules
    *               (a CLAUDE.md can carry them), so it informs without
    *               pushing Claude to spawn a reviewer on every message.
    * Dispatches:   a rewritten prompt carrying the context.
@@ -512,10 +515,10 @@ export const register: Register = on => {
     }
     const lines: string[] = []
     if (general.length > 0) {
-      lines.push(`edited since the last finished review: ${general.map(edit => edit.path).join(', ')}`)
+      lines.push(`${general.length} ${general.length === 1 ? 'file' : 'files'} edited since the last finished review`)
     }
     if (db.length > 0) {
-      lines.push(`database files awaiting ${DB_REVIEWER}: ${db.map(edit => edit.path).join(', ')}`)
+      lines.push(`${db.length} database ${db.length === 1 ? 'file' : 'files'} awaiting ${DB_REVIEWER}`)
     }
     const note = `Review gate (review-gate mod): ${lines.join('; ')}.`
     return next({ ...e, context: [...(e.context ?? []), note] })

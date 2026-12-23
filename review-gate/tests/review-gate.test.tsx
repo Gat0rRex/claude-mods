@@ -225,7 +225,7 @@ test("the user's prompt carries a note for the model while files wait", async ($
 
   await edit($, `${SRC}/a.py`)
   await $.prompt.submit({ text: 'next', wait: false, origin: { kind: 'composer' } })
-  expect(engine.context.at(-1)?.[0]).toBe(`Review gate (review-gate mod): edited since the last finished review: ${SRC}/a.py.`)
+  expect(engine.context.at(-1)?.[0]).toBe('Review gate (review-gate mod): 1 file edited since the last finished review.')
 
   // A task notification isn't the user talking; it gets no note.
   await $.prompt.submit({ text: '<task-notification/>', wait: false, origin: { kind: 'task-notification' } })
